@@ -1,0 +1,164 @@
+import pandas as pd
+import tkinter as tk
+from tkinter import messagebox
+import random
+
+# Leer el archivo Excel
+def cargar_algoritmos(archivo, tipo, hoja_pairs):
+    try:
+        df_algoritmos = pd.read_excel(archivo, sheet_name=tipo, engine='openpyxl', index_col=0)
+        df_pairs = pd.read_excel(archivo, sheet_name=hoja_pairs, engine='openpyxl', index_col=0)
+        # Transponer las tablas para que las letras estén en las filas
+        df_algoritmos = df_algoritmos.transpose()
+        df_pairs = df_pairs.transpose()
+        return df_algoritmos, df_pairs
+    except Exception as e:
+        messagebox.showerror("Error de archivo", f"No se pudo cargar el archivo: {e}")
+        return None, None
+
+# Función para obtener la lista de las primeras letras (sets)
+def obtener_sets(algoritmos):
+    # Asegurarse de que todas las columnas sean cadenas
+    algoritmos.columns = algoritmos.columns.astype(str)
+    return sorted(list(set([col[0] for col in algoritmos.columns])))  # Lista de primeras letras únicas
+
+# Función para mostrar el algoritmo en la interfaz gráfica
+def mostrar_algoritmo(algoritmos, letras, label_algoritmo):
+    try:
+        algoritmo = algoritmos.at[letras[0], letras[1]]
+        if pd.isna(algoritmo):
+            label_algoritmo.config(text=f"Algoritmo no disponible para {letras[0]} y {letras[1]}")
+        else:
+            label_algoritmo.config(text=algoritmo)
+    except KeyError:
+        label_algoritmo.config(text=f"No se pudo encontrar el algoritmo para {letras[0]} y {letras[1]}.")
+
+# Función para obtener la palabra asociada al par de letras
+def obtener_palabra_associada(pairs, letras):
+    try:
+        palabra = pairs.at[letras[0], letras[1]]
+        return palabra
+    except KeyError:
+        return "Sin palabra asociada"
+
+# Función para generar un par de letras aleatorio dentro de un set y actualizar la interfaz
+def siguiente_par(algoritmos, pairs, tipo, set_letra, label_letras, label_palabra, label_algoritmo, letras_previas):
+    # Filtrar las letras que empiezan con el set elegido
+    letras_validas = [col for col in algoritmos.columns if str(col).startswith(set_letra)]  # Convertir las columnas a cadena
+    
+    if not letras_validas:
+        label_letras.config(text="No hay pares disponibles para este set.")
+        return None
+
+    # Seleccionar un par aleatorio dentro del set
+    while True:
+        letras = random.sample(letras_validas, 2)
+        if letras != letras_previas:
+            break  # Asegurarse de que el par de letras no sea el mismo que el anterior
+    
+    label_letras.config(text=f"Las letras son: {letras[0]} y {letras[1]}")
+    
+    # Mostrar la palabra asociada al par de letras
+    palabra = obtener_palabra_associada(pairs, letras)
+    label_palabra.config(text=f"Palabra asociada: {palabra}")
+    
+    # Limpiar el algoritmo hasta que el usuario presione "espacio"
+    label_algoritmo.config(text="")
+
+    return letras  # Devolver las letras para el siguiente paso
+
+# Función para iniciar el programa en la interfaz gráfica
+def iniciar_practica(archivo, tipo, hoja_pairs, ventana_padre, set_letra):
+    # Cargar las hojas correspondientes
+    algoritmos, pairs = cargar_algoritmos(archivo, tipo, hoja_pairs)
+    if algoritmos is None or pairs is None:
+        return
+    
+    # Crear una nueva ventana sin destruir la anterior
+    nueva_ventana = tk.Tk()
+    nueva_ventana.title(f"Práctica de Algoritmos 3 Style - {tipo}")
+    nueva_ventana.geometry("500x300")
+    
+    # Etiqueta para mostrar las letras
+    label_letras = tk.Label(nueva_ventana, text="Las letras son: ", font=("Arial", 14))
+    label_letras.pack(pady=10)
+    
+    # Etiqueta para mostrar la palabra asociada
+    label_palabra = tk.Label(nueva_ventana, text="Palabra asociada: ", font=("Arial", 14))
+    label_palabra.pack(pady=10)
+    
+    # Etiqueta para mostrar el algoritmo (inicialmente vacío)
+    label_algoritmo = tk.Label(nueva_ventana, text="Algoritmo: ", font=("Arial", 14))
+    label_algoritmo.pack(pady=20)
+    
+    # Inicializar las letras
+    letras_previas = None
+    letras = siguiente_par(algoritmos, pairs, tipo, set_letra, label_letras, label_palabra, label_algoritmo, letras_previas)
+
+    # Función para manejar la tecla presionada
+    def tecla_presionada(event):
+        nonlocal letras_previas
+        if event.keysym == 'space':  # Si se presiona 'espacio', mostrar el algoritmo
+            mostrar_algoritmo(algoritmos, letras, label_algoritmo)
+        elif event.keysym == 'Return':  # Si se presiona 'Enter', mostrar el siguiente par de letras
+            letras = siguiente_par(algoritmos, pairs, tipo, set_letra, label_letras, label_palabra, label_algoritmo, letras_previas)
+            letras_previas = letras  # Actualizar las letras previas
+
+    # Asignar la función a las teclas 'espacio' y 'Enter'
+    nueva_ventana.bind("<space>", tecla_presionada)
+    nueva_ventana.bind("<Return>", tecla_presionada)
+
+    nueva_ventana.mainloop()  # Iniciar el ciclo de eventos de la nueva ventana
+
+# Función para elegir el tipo de algoritmo (UF o UFR) desde la interfaz
+def elegir_tipo_algoritmo(ventana, archivo, hoja_pairs):
+    # Función que ejecuta el proceso de práctica dependiendo del tipo elegido
+    def iniciar(tipo):
+        ventana.destroy()  # Cerrar la ventana de selección
+        nueva_ventana = tk.Tk()  # Crear nueva ventana para la práctica
+        
+        # Obtener la lista de primeros caracteres (sets)
+        algoritmos, pairs = cargar_algoritmos(archivo, tipo, hoja_pairs)
+        sets = obtener_sets(algoritmos)
+
+        # Crear ventana para la selección del set
+        ventana_set = tk.Tk()
+        ventana_set.title(f"Selecciona un set para {tipo}")
+        ventana_set.geometry("300x300")
+
+        label_sets = tk.Label(ventana_set, text="Selecciona un set de letras:", font=("Arial", 14))
+        label_sets.pack(pady=20)
+
+        # Crear botones para cada set disponible
+        for set_letra in sets:
+            boton = tk.Button(ventana_set, text=set_letra, font=("Arial", 12), command=lambda set_letra=set_letra: iniciar_practica(archivo, tipo, hoja_pairs, nueva_ventana, set_letra))
+            boton.pack(pady=5)
+
+        ventana_set.mainloop()
+
+    # Ventana para seleccionar el tipo de algoritmo
+    ventana.geometry("400x200")
+    ventana.title("Selecciona el tipo de algoritmo")
+
+    label = tk.Label(ventana, text="¿Qué tipo de algoritmo deseas practicar?", font=("Arial", 14))
+    label.pack(pady=20)
+
+    boton_uf = tk.Button(ventana, text="UF", font=("Arial", 12), command=lambda: iniciar("UF"))
+    boton_uf.pack(pady=10)
+
+    boton_ufr = tk.Button(ventana, text="UFR", font=("Arial", 12), command=lambda: iniciar("UFR"))
+    boton_ufr.pack(pady=10)
+
+    ventana.mainloop()
+
+# Función principal que configura la ventana gráfica
+def main():
+    # Código dentro de la función main
+    ventana = tk.Tk()  # Crear la ventana principal
+    ventana.geometry("400x300")
+    ventana.title("Bienvenido a la Práctica de Algoritmos 3 Style")
+
+    # Llamar a la función para elegir el tipo de algoritmo
+    elegir_tipo_algoritmo(ventana, "ruta/al/archivo.xlsx", "Hoja_Pairs")
+
+    ventana.mainloop()  # Iniciar el ciclo de eventos de la ventana principal

@@ -1,0 +1,72 @@
+import pandas as pd
+import random
+import tkinter as tk
+from tkinter import messagebox
+
+
+class AlgoritmoPracticaApp:
+    def __init__(self, root, archivo, tipo):
+        self.root = root
+        self.root.title("Práctica de Algoritmos 3 Style")
+        self.archivo = archivo
+        self.tipo = tipo
+        self.algoritmos = self.cargar_algoritmos()
+
+        # Crear la interfaz
+        self.label_letras = tk.Label(root, text="", font=("Helvetica", 24))
+        self.label_letras.pack(pady=20)
+
+        self.button_ver_algoritmo = tk.Button(root, text="Ver Algoritmo", command=self.mostrar_algoritmo, font=("Helvetica", 16))
+        self.button_ver_algoritmo.pack(pady=10)
+
+        self.button_siguiente = tk.Button(root, text="Siguiente", command=self.siguiente_par, font=("Helvetica", 16))
+        self.button_siguiente.pack(pady=10)
+
+        # Inicializar el primer par de letras
+        self.par_letras = None
+        self.siguiente_par()
+
+    def cargar_algoritmos(self):
+        # Cargar la hoja correspondiente y establecer la primera columna como índice
+        df = pd.read_excel(self.archivo, sheet_name=self.tipo, engine='openpyxl', index_col=0)
+        return df
+
+    def siguiente_par(self):
+        # Seleccionar un par aleatorio de letras consecutivas
+        letras = random.sample(self.algoritmos.columns.tolist(), 2)
+        letras.sort()  # Ordenamos para que siempre sea "AB" y no "BA"
+        self.par_letras = ''.join(letras)  # Concatenamos las dos letras
+        self.label_letras.config(text=f"Las letras son: {self.par_letras}")
+
+    def mostrar_algoritmo(self):
+        try:
+            letras = list(self.par_letras)
+            algoritmo = self.algoritmos.at[letras[0], letras[1]]
+            messagebox.showinfo("Algoritmo", f"El algoritmo para {self.par_letras} es:\n\n{algoritmo}")
+        except KeyError:
+            messagebox.showerror("Error", f"No se pudo encontrar el algoritmo para {self.par_letras}.")
+
+
+def main():
+    archivo = 'C:/Users/Daniel/Desktop/3 style python/algoritmos.xlsx'  # Ruta completa al archivo Excel
+    
+    # Crear ventana inicial para elegir el tipo de algoritmo
+    def iniciar_aplicacion(tipo):
+        root = tk.Tk()
+        app = AlgoritmoPracticaApp(root, archivo, tipo)
+        root.mainloop()
+
+    # Ventana de selección
+    root_seleccion = tk.Tk()
+    root_seleccion.title("Selecciona el Tipo de Algoritmo")
+    tk.Label(root_seleccion, text="¿Qué tipo de algoritmo deseas practicar hoy?", font=("Helvetica", 16)).pack(pady=20)
+
+    tk.Button(root_seleccion, text="UF", command=lambda: [root_seleccion.destroy(), iniciar_aplicacion("UF")], font=("Helvetica", 14)).pack(pady=10)
+    tk.Button(root_seleccion, text="UFR", command=lambda: [root_seleccion.destroy(), iniciar_aplicacion("UFR")], font=("Helvetica", 14)).pack(pady=10)
+
+    root_seleccion.mainloop()
+
+
+if __name__ == "__main__":
+    main()
+
