@@ -86,7 +86,7 @@ cd 3stylekurt
 pip install pandas openpyxl
 ```
 
-Antes de abrirla hay un paso a mano. La ruta al Excel está escrita en el código y es una ruta de Windows que sólo existe en la compu donde la armé. Abre `sesión de estudio kurt (3style).py`, busca la línea `archivo = ...` dentro de `main()` y pon la ruta de tu copia de `algoritmos.xlsx`. Si te lo saltas, sólo verás un aviso de que no se encontró el archivo.
+La app busca `algoritmos.xlsx` en la misma carpeta donde está el script, así que no hay que tocar ninguna ruta.
 
 Después:
 
@@ -99,7 +99,6 @@ python "sesión de estudio kurt (3style).py"
 Es un proyecto viejo y personal. Te cuento lo que sé que cojea:
 
 - No tiene pruebas automáticas (*tests*) ni instalador.
-- La ruta del Excel va fija en el código, como te conté arriba.
 - En aristas faltan 2 de los 440 algoritmos: G-L y D-B.
 - La paridad sólo está para esquinas. Si te sobra una letra en aristas, la app te dice que no la soporta.
 - 8 de las 21 letras de paridad no las encuentra (F, C, J, K, P, N, H y S). En el Excel están guardadas con un espacio al final.

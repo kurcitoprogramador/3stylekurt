@@ -397,7 +397,7 @@ def agregar_seccion_pares(parent, algoritmos_UF, pairs_UF, algoritmos_UFR, pairs
                                                                 algoritmos_UF, pairs_UF, parity_UFR))
 
 def main():
-    archivo = r'C:\Users\Daniel\Desktop\3 style python\algoritmos.xlsx'
+    archivo = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'algoritmos.xlsx')
     
     if not os.path.exists(archivo):
         messagebox.showerror("Error", f"No se encontró el archivo Excel en la ruta especificada:\n{archivo}")

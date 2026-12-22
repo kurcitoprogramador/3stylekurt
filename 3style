@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import random
 import tkinter as tk
@@ -48,7 +49,7 @@ class AlgoritmoPracticaApp:
 
 
 def main():
-    archivo = 'C:/Users/Daniel/Desktop/3 style python/algoritmos.xlsx'  # Ruta completa al archivo Excel
+    archivo = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'algoritmos.xlsx')  # El Excel va junto a este archivo
     
     # Crear ventana inicial para elegir el tipo de algoritmo
     def iniciar_aplicacion(tipo):
